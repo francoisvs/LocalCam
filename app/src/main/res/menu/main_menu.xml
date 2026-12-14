@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_add"
+        android:icon="@android:drawable/ic_input_add"
+        android:title="@string/add_camera"
+        app:showAsAction="always" />
+    <!-- alarm on/off, shown as a bell -->
+    <item
+        android:id="@+id/action_armed"
+        android:title="🔕"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/action_settings"
+        android:icon="@drawable/ic_settings"
+        android:title="Settings"
+        app:showAsAction="always" />
+
+    <!-- reached through Settings -->
+    <item android:id="@+id/action_alarm_hours" android:title="Alarm hours" android:visible="false" />
+    <item android:id="@+id/action_alarm_history" android:title="Alarm history" android:visible="false" />
+    <item android:id="@+id/action_alarm_status" android:title="Alarm status" android:visible="false" />
+    <item android:id="@+id/action_test_alarm" android:title="Test alarm" android:visible="false" />
+    <item android:id="@+id/action_search" android:title="Search for cameras" android:visible="false" />
+</menu>

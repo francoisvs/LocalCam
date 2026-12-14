@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LocalCam</string>
+    <string name="add_camera">Add camera</string>
+    <string name="empty_text">No cameras yet.\n\nTap + at the top to add one.</string>
+</resources>

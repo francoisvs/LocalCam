@@ -1,0 +1,98 @@
+# LocalCam
+
+**Watch your iCSee / XMeye cameras on your own Wi-Fi, without the cloud.**
+
+LocalCam is a free Android app for the cheap Wi-Fi security cameras that normally use the
+*iCSee* app (cameras built on Xiongmai / "XMeye" firmware). iCSee sends everything through
+its cloud, so when your internet goes down you can't see your cameras, even though they and
+your phone are on the same Wi-Fi. LocalCam talks to the cameras directly on your local
+network, so it keeps working whenever your router has power.
+
+<!-- Add screenshots here, e.g. ![Camera grid](screenshots/grid.png) -->
+
+## Features
+
+- **Live view of all cameras** in a grid, with an instant last-picture preview
+- **Full screen** in HD or SD, with **sound**
+- **Pan / tilt** with on-screen arrows, plus **3 saved positions** per camera
+- **Two-way talk**: hold 🎤 to speak through the camera's speaker
+- **Person detection alarm**: uses the cameras' own human detection and sounds a loud alarm
+  on the phone, even with the screen locked
+  - alarm on/off per camera
+  - **alarm hours** (for example only at night)
+  - **alarm history**
+- **SD-card playback**: browse recordings by day and play them, with pause and sound
+- **Camera search** on your Wi-Fi, and automatic following if a camera's address changes
+- **Video settings** (key-frame interval) per camera
+- No account, no cloud, no internet needed. Camera passwords are stored encrypted on the phone
+
+## Requirements
+
+- An Android phone (Android 7.0 or newer)
+- iCSee / XMeye cameras on the same Wi-Fi network as the phone
+- The camera's user name (usually `admin`) and password
+
+You still need the iCSee app **once** to connect a new camera to your Wi-Fi. After that,
+LocalCam can do the rest.
+
+## Install
+
+1. Download the latest `LocalCam-x.y.apk` from the [Releases](../../releases) page.
+2. Open the file on your phone. If asked, allow installing apps from this source.
+3. Open LocalCam, tap **+** and choose **Search the network**.
+
+### Keeping the alarm working with the screen off
+
+Phones try to save battery by stopping apps in the background. In LocalCam open
+**⚙️ Settings › Keep the alarm running** and choose **Allow**.
+
+On **Huawei / Honor** phones also go to **Settings › Battery › App launch › LocalCam**, switch
+off *Manage automatically* and switch on **Auto-launch**, **Secondary launch** and
+**Run in background**. Other brands (Xiaomi, Samsung, Oppo…) have similar settings; see
+[dontkillmyapp.com](https://dontkillmyapp.com).
+
+## Tested cameras
+
+| Camera | Live | Pan/tilt | Alarm | Talk | Playback |
+|---|---|---|---|---|---|
+| iCSee PTZ Wi-Fi cameras (H.265, 1080p and 2560×1440) | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+Have a different model? Please open an [issue](../../issues) and tell us what works and what
+doesn't. That's how LocalCam gets better.
+
+## Reporting a problem
+
+Please include:
+
+- the camera model (as shown in iCSee) and its firmware version, if you know it
+- your phone model and Android version
+- what you did, what you expected and what happened
+- screenshots if possible
+
+## Building from source
+
+Open the project in **Android Studio** (2025 or newer), let Gradle sync, and press ▶ Run.
+
+## How it works
+
+LocalCam uses the cameras' own local protocol (TCP port 34567, often called "DVRIP" or
+"Sofia"), the same one iCSee uses on the local network. Video (H.264/H.265) is decoded with
+the phone's built-in decoder. RTSP (port 554) is used as a backup if a camera doesn't answer
+on its own protocol.
+
+The protocol details come from the open-source community, especially
+[go2rtc](https://github.com/AlexxIT/go2rtc) and
+[python-dvr](https://github.com/OpenIPC/python-dvr). Thank you!
+
+## Credits
+
+LocalCam was designed and tested by **Coisvs**, with the code written with help from
+**Claude**, an AI assistant by Anthropic.
+
+## Licence
+
+LocalCam is free software, released under the **GNU General Public License v3.0**.
+See [LICENSE](LICENSE).
+
+LocalCam is an independent project. It is not made by, endorsed by or connected with the makers of
+iCSee, XMeye or Xiongmai. Those names are used only to describe which cameras it works with.

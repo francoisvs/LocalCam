@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black">
+
+    <!-- picture from the camera's own protocol, kept 16:9 and centred -->
+    <za.home.localcam.AspectFrameLayout
+        android:id="@+id/native_frame"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center">
+
+        <ImageView
+            android:id="@+id/snapshot"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
+        <!-- quick, lighter stream shown while HD starts -->
+        <TextureView
+            android:id="@+id/video_native_sd"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- HD stream, made visible once its first picture is ready -->
+        <TextureView
+            android:id="@+id/video_native"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:alpha="0" />
+    </za.home.localcam.AspectFrameLayout>
+
+    <!-- backup: RTSP picture (ExoPlayer) -->
+    <androidx.media3.ui.PlayerView
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/video"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        app:resize_mode="fit"
+        app:surface_type="texture_view"
+        app:use_controller="false" />
+
+    <TextView
+        android:id="@+id/status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:textColor="#CCFFFFFF"
+        android:textSize="16sp" />
+
+    <LinearLayout
+        android:id="@+id/overlay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="#66000000"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp">
+
+        <TextView
+            android:id="@+id/name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@android:color/white"
+            android:textSize="18sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/recordings"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="📼"
+            android:textColor="@android:color/white" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sound"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:textColor="@android:color/white" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/quality"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@android:color/white" />
+    </LinearLayout>
+    <!-- pan/tilt controls: hold an arrow to move; presets: tap = go, hold = save -->
+    <LinearLayout
+        android:id="@+id/ptz"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:background="#66000000"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <GridLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:columnCount="3"
+            android:rowCount="3">
+
+            <Space android:layout_width="56dp" android:layout_height="56dp" />
+            <Button android:id="@+id/ptz_up" style="@style/PtzButton" android:text="▲" />
+            <Space android:layout_width="56dp" android:layout_height="56dp" />
+            <Button android:id="@+id/ptz_left" style="@style/PtzButton" android:text="◀" />
+            <Button android:id="@+id/ptz_stop" style="@style/PtzButton" android:text="■" />
+            <Button android:id="@+id/ptz_right" style="@style/PtzButton" android:text="▶" />
+            <Space android:layout_width="56dp" android:layout_height="56dp" />
+            <Button android:id="@+id/ptz_down" style="@style/PtzButton" android:text="▼" />
+            <Space android:layout_width="56dp" android:layout_height="56dp" />
+        </GridLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button android:id="@+id/preset1" style="@style/PtzButton" android:text="1" />
+            <Button android:id="@+id/preset2" style="@style/PtzButton" android:text="2" />
+            <Button android:id="@+id/preset3" style="@style/PtzButton" android:text="3" />
+        </LinearLayout>
+
+        <!-- hold to talk through the camera's speaker -->
+        <Button
+            android:id="@+id/talk"
+            style="@style/PtzButton"
+            android:layout_width="match_parent"
+            android:text="🎤 Hold to talk"
+            android:textSize="16sp" />
+    </LinearLayout>
+</FrameLayout>
