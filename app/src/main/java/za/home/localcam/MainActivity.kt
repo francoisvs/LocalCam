@@ -428,7 +428,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle("How to use LocalCam")
             .setMessage(
                 "• Tap a camera to watch it full screen.\n" +
-                "• Long-press a camera to edit it, rename it, switch its alarm on or off, or change its video settings.\n" +
+                "• Long-press a camera to edit it, rename it, switch its alarm on or off, change its video settings, or switch its motion alarm and human detection on or off.\n" +
                 "• Full screen: tap the picture to show or hide the buttons. 📼 recordings, 🔇/🔊 sound, HD/SD quality.\n" +
                 "• Arrows move the camera (hold to keep moving). Hold 1, 2 or 3 to save a position, tap to go back to it.\n" +
                 "• Zoom: pinch with two fingers, double-tap, or − / +. Drag with one finger to look around.\n" +
@@ -664,13 +664,15 @@ class MainActivity : AppCompatActivity() {
                     if (camera.alarm) "Switch alarm OFF for this camera" else "Switch alarm ON for this camera",
                     "Delete",
                     "Video settings",
+                    "Detection settings (motion / human)",
                     if (camera.swapPan) "Pan direction: swapped (tap to reset)" else "Swap pan left/right",
                     if (camera.swapTilt) "Tilt direction: swapped (tap to reset)" else "Swap tilt up/down",
                 )
             ) { _, which ->
                 when (which) {
-                    4 -> { CameraStore.upsert(this, camera.copy(swapPan = !camera.swapPan)); refresh() }
-                    5 -> { CameraStore.upsert(this, camera.copy(swapTilt = !camera.swapTilt)); refresh() }
+                    5 -> { CameraStore.upsert(this, camera.copy(swapPan = !camera.swapPan)); refresh() }
+                    6 -> { CameraStore.upsert(this, camera.copy(swapTilt = !camera.swapTilt)); refresh() }
+                    4 -> DetectionSettings.show(this, camera)
                     3 -> {
                         // free this camera's connection while its settings are read and changed
                         val tile = tiles.firstOrNull { it.second.id == camera.id }?.first

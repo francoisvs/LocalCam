@@ -14,8 +14,8 @@ android {
         applicationId = "za.home.localcam"
         minSdk = 24
         targetSdk = 34
-        versionCode = 13
-        versionName = "1.2"
+        versionCode = 14
+        versionName = "1.3"
     }
 
     // Optional: sign with your own release key, also when pressing Run in Android Studio,

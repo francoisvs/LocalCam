@@ -41,6 +41,7 @@ network, so it keeps working whenever your router has power.
 - **SD-card playback**: browse recordings by day and play them, with pause and sound
 - **Camera search** on your Wi-Fi, and automatic following if a camera's address changes
 - **Video settings** (key-frame interval) per camera
+- **Detection settings** per camera: switch the motion alarm and human detection on or off without iCSee or the internet
 - No account, no cloud, no internet needed. Camera passwords are stored encrypted on the phone
 
 ## Requirements
