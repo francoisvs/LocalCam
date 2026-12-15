@@ -15,6 +15,7 @@ network, so it keeps working whenever your router has power.
 - **Live view of all cameras** in a grid, with an instant last-picture preview
 - **Full screen** in HD or SD, with **sound**
 - **Pan / tilt** with on-screen arrows, plus **3 saved positions** per camera
+- **Digital zoom** up to 4×: pinch, double-tap or − / +, and drag to look around
 - **Two-way talk**: hold 🎤 to speak through the camera's speaker
 - **Person detection alarm**: uses the cameras' own human detection and sounds a loud alarm
   on the phone, even with the screen locked
@@ -51,14 +52,40 @@ off *Manage automatically* and switch on **Auto-launch**, **Secondary launch** a
 **Run in background**. Other brands (Xiaomi, Samsung, Oppo…) have similar settings; see
 [dontkillmyapp.com](https://dontkillmyapp.com).
 
-## Tested cameras
+## Supported cameras
 
-| Camera | Live | Pan/tilt | Alarm | Talk | Playback |
-|---|---|---|---|---|---|
-| iCSee PTZ Wi-Fi cameras (H.265, 1080p and 2560×1440) | ✅ | ✅ | ✅ | ✅ | ✅ |
+There is no complete list of makes and models, and there can't be one. Hangzhou Xiongmai makes
+the electronics and firmware for well over 100 brands, and most of the cameras are sold
+unbranded or under shop brands that change all the time. What matters is the **firmware inside**,
+not the name on the box.
 
-Have a different model? Please open an [issue](../../issues) and tell us what works and what
-doesn't. That's how LocalCam gets better.
+### Is my camera likely to work?
+
+Your camera very probably uses Xiongmai firmware, and should work with LocalCam, if:
+
+- it is set up with one of these apps: **iCSee**, **iCSee Pro**, **XMEye**, **XMEye Pro**,
+  **JFeye** or **Goodeye**, or
+- the iCSee app shows a **serial number / cloud ID** in the device info, and
+- the camera answers on **TCP port 34567** on your network.
+
+A network scanner may show the camera's maker as *Shenzhen iComm Semiconductor* (or similar).
+That is the maker of the camera's **Wi-Fi chip**, not of the camera itself.
+
+### Tested cameras
+
+These models were used to develop and test LocalCam. Live view, full screen, pan/tilt, saved
+positions, sound, two-way talk, the person-detection alarm and SD-card playback all work on them.
+
+| Device version (iCSee › About Device) | Firmware | Video |
+|---|---|---|
+| X2-WQ-BL | V5.00.R02.000807D5 | H.265 |
+| X4C-WQ-BL | V5.00.R02.000807D9 | H.265 |
+
+To find your camera's model: in iCSee open the camera › ⚙️ Settings › **About Device** and look at
+**Device Version**.
+
+Have a different model? Please open an [issue](../../issues) with the model name and tell us what
+works and what doesn't. It will be added to this table. That's how LocalCam gets better.
 
 ## Reporting a problem
 

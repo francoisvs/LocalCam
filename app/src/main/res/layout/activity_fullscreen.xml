@@ -95,50 +95,75 @@
             android:layout_height="wrap_content"
             android:textColor="@android:color/white" />
     </LinearLayout>
-    <!-- pan/tilt controls: hold an arrow to move; presets: tap = go, hold = save -->
+    <!-- controls in one compact row at the bottom: arrow pad | positions, zoom, talk -->
     <LinearLayout
         android:id="@+id/ptz"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="24dp"
         android:background="#66000000"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:padding="6dp">
 
+        <!-- pan/tilt: hold an arrow to move, ■ = stop -->
         <GridLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:columnCount="3"
             android:rowCount="3">
 
-            <Space android:layout_width="56dp" android:layout_height="56dp" />
+            <Space android:layout_width="52dp" android:layout_height="52dp" />
             <Button android:id="@+id/ptz_up" style="@style/PtzButton" android:text="▲" />
-            <Space android:layout_width="56dp" android:layout_height="56dp" />
+            <Space android:layout_width="52dp" android:layout_height="52dp" />
             <Button android:id="@+id/ptz_left" style="@style/PtzButton" android:text="◀" />
             <Button android:id="@+id/ptz_stop" style="@style/PtzButton" android:text="■" />
             <Button android:id="@+id/ptz_right" style="@style/PtzButton" android:text="▶" />
-            <Space android:layout_width="56dp" android:layout_height="56dp" />
+            <Space android:layout_width="52dp" android:layout_height="52dp" />
             <Button android:id="@+id/ptz_down" style="@style/PtzButton" android:text="▼" />
-            <Space android:layout_width="56dp" android:layout_height="56dp" />
+            <Space android:layout_width="52dp" android:layout_height="52dp" />
         </GridLayout>
+
+        <!-- thin divider -->
+        <View
+            android:layout_width="1dp"
+            android:layout_height="150dp"
+            android:layout_marginHorizontal="6dp"
+            android:background="#55FFFFFF" />
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
-            <Button android:id="@+id/preset1" style="@style/PtzButton" android:text="1" />
-            <Button android:id="@+id/preset2" style="@style/PtzButton" android:text="2" />
-            <Button android:id="@+id/preset3" style="@style/PtzButton" android:text="3" />
-        </LinearLayout>
+            android:orientation="vertical">
 
-        <!-- hold to talk through the camera's speaker -->
-        <Button
-            android:id="@+id/talk"
-            style="@style/PtzButton"
-            android:layout_width="match_parent"
-            android:text="🎤 Hold to talk"
-            android:textSize="16sp" />
+            <!-- positions: tap = go, hold = save -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <Button android:id="@+id/preset1" style="@style/PtzButton" android:text="1" />
+                <Button android:id="@+id/preset2" style="@style/PtzButton" android:text="2" />
+                <Button android:id="@+id/preset3" style="@style/PtzButton" android:text="3" />
+            </LinearLayout>
+
+            <!-- digital zoom (also: pinch with two fingers, double-tap) -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <Button android:id="@+id/zoom_out" style="@style/PtzButton" android:text="−" />
+                <Button android:id="@+id/zoom_level" style="@style/PtzButton" android:text="1×" android:textSize="14sp" />
+                <Button android:id="@+id/zoom_in" style="@style/PtzButton" android:text="+" />
+            </LinearLayout>
+
+            <!-- hold to talk through the camera's speaker -->
+            <Button
+                android:id="@+id/talk"
+                style="@style/PtzButton"
+                android:layout_width="match_parent"
+                android:text="🎤 Talk"
+                android:textSize="15sp" />
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

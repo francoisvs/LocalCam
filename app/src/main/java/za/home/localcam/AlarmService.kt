@@ -177,8 +177,7 @@ class AlarmService : Service() {
             savedAlarmVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
             audio.setStreamVolume(AudioManager.STREAM_ALARM, audio.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0)
 
-            val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+            val uri = alarmSound(this)
             player = MediaPlayer().apply {
                 setAudioAttributes(
                     AudioAttributes.Builder()
@@ -192,7 +191,16 @@ class AlarmService : Service() {
                 start()
             }
         } catch (e: Exception) {
-            Log.w("LocalCam", "could not play alarm sound", e)
+            Log.w("LocalCam", "could not play alarm sound, using the phone's default", e)
+            try {
+                player?.release()
+                player = MediaPlayer().apply {
+                    setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                    setDataSource(this@AlarmService, defaultAlarmSound())
+                    isLooping = true; prepare(); start()
+                }
+            } catch (x: Exception) { player = null }
         }
     }
 
@@ -285,6 +293,22 @@ class AlarmService : Service() {
         fun clearHistory(c: Context) = prefs(c).edit().remove("history").apply()
 
         private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+        // ---- alarm sound (empty = the phone's default alarm sound)
+        fun defaultAlarmSound(): android.net.Uri =
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+
+        fun alarmSound(c: Context): android.net.Uri =
+            prefs(c).getString("sound_uri", null)?.let { android.net.Uri.parse(it) } ?: defaultAlarmSound()
+
+        fun setAlarmSound(c: Context, uri: android.net.Uri?) =
+            prefs(c).edit().apply { if (uri == null) remove("sound_uri") else putString("sound_uri", uri.toString()) }.apply()
+
+        fun alarmSoundName(c: Context): String {
+            if (prefs(c).getString("sound_uri", null) == null) return "phone's default"
+            return try { RingtoneManager.getRingtone(c, alarmSound(c))?.getTitle(c) ?: "chosen sound" } catch (e: Exception) { "chosen sound" }
+        }
 
         fun isArmed(context: Context) =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ARMED, false)

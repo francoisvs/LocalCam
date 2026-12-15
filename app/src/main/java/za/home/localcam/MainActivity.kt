@@ -35,6 +35,7 @@ class MainActivity : AppCompatActivity() {
         private var searchedThisLaunch = false
         private var lastSearch = 0L
         private const val REQ_NOTIFICATIONS = 10
+        private const val REQ_SOUND = 11
 
         private var current: java.lang.ref.WeakReference<MainActivity>? = null
 
@@ -63,6 +64,7 @@ class MainActivity : AppCompatActivity() {
             fullscreenCamera = null
             // back from full screen: restart the grid (last pictures show instantly)
             tiles.forEach { (player, camera) -> player.start(camera) }
+            updateLabels()
             return
         }
         fullscreenCamera = null
@@ -160,11 +162,9 @@ class MainActivity : AppCompatActivity() {
     private val labels = mutableListOf<Pair<TextView, Camera>>()
 
     /** 🔔 = this camera can set off the alarm right now; 🔕 = its alarm is switched off. */
-    private fun labelFor(camera: Camera) = when {
-        !camera.alarm -> "${camera.name}  🔕"
-        AlarmService.isArmed(this) -> "${camera.name}  🔔"
-        else -> camera.name
-    }
+    private fun labelFor(camera: Camera) =
+        // 🔔 only when this camera will really set off the alarm right now
+        if (camera.alarm && AlarmService.isArmed(this)) "${camera.name}  🔔" else "${camera.name}  🔕"
 
     private fun updateLabels() {
         val current = CameraStore.load(this).associateBy { it.id }
@@ -318,6 +318,7 @@ class MainActivity : AppCompatActivity() {
         row("🕘", "Alarm hours: $hours", "When the alarm may sound") { showAlarmHours() }
         row("📜", "Alarm history", "Every person detected") { showAlarmHistory() }
         row("✅", "Alarm status", "Is each camera being watched?") { showAlarmStatus() }
+        row("🎵", "Alarm sound: ${AlarmService.alarmSoundName(this)}", "Choose the sound LocalCam plays") { chooseAlarmSound() }
         row("📢", "Test alarm", "Hear what an alarm sounds like") {
             if (AlarmService.isArmed(this)) AlarmService.send(this, AlarmService.ACTION_TEST)
             else Toast.makeText(this, "Switch the alarm on first (🔔 at the top)", Toast.LENGTH_LONG).show()
@@ -346,20 +347,69 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    /** Opens the phone's own sound picker (alarms, ringtones and notification sounds). */
+    private fun chooseAlarmSound() {
+        val intent = Intent(android.media.RingtoneManager.ACTION_RINGTONE_PICKER)
+            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TYPE, android.media.RingtoneManager.TYPE_ALL)
+            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TITLE, "LocalCam alarm sound")
+            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, AlarmService.defaultAlarmSound())
+            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, AlarmService.alarmSound(this))
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQ_SOUND)
+        } catch (e: Exception) {
+            Toast.makeText(this, "This phone has no sound picker", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_SOUND || resultCode != RESULT_OK) return
+        @Suppress("DEPRECATION")
+        val uri = data?.getParcelableExtra<Uri>(android.media.RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+        // the "Default" entry means: follow the phone's default alarm sound
+        val isDefault = uri == null || android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI == uri ||
+            uri == AlarmService.defaultAlarmSound()
+        AlarmService.setAlarmSound(this, if (isDefault) null else uri)
+        Toast.makeText(this, "Alarm sound: ${AlarmService.alarmSoundName(this)}", Toast.LENGTH_SHORT).show()
+    }
+
     /** Tick the cameras that may set off the alarm. */
-    private fun chooseAlarmCameras() {
+    private fun chooseAlarmCameras(arming: Boolean = false) {
         val cams = CameraStore.load(this)
+        if (cams.isEmpty()) {
+            Toast.makeText(this, "Add a camera first (+ at the top)", Toast.LENGTH_LONG).show()
+            return
+        }
         val checked = cams.map { it.alarm }.toBooleanArray()
         AlertDialog.Builder(this)
             .setTitle("Which cameras may set off the alarm?")
             .setMultiChoiceItems(cams.map { it.name }.toTypedArray(), checked) { _, i, on -> checked[i] = on }
-            .setPositiveButton("Save") { _, _ ->
+            .setPositiveButton(if (arming) "Switch alarm ON" else "Save") { _, _ ->
                 cams.forEachIndexed { i, c -> if (c.alarm != checked[i]) CameraStore.upsert(this, c.copy(alarm = checked[i])) }
-                AlarmService.reloadIfArmed(this)
-                updateLabels()
+                syncMainSwitch(armIfAny = arming)
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    /**
+     * Keeps the main switch in step with the cameras:
+     * no camera ticked -> alarm off; a camera ticked while arming -> alarm on.
+     */
+    private fun syncMainSwitch(armIfAny: Boolean) {
+        val anyOn = CameraStore.load(this).any { it.alarm }
+        val armed = AlarmService.isArmed(this)
+        when {
+            !anyOn && armed -> disarm()
+            !anyOn && armIfAny -> Toast.makeText(this, "No camera ticked, the alarm stays off", Toast.LENGTH_LONG).show()
+            anyOn && !armed && armIfAny -> arm()
+            else -> { AlarmService.reloadIfArmed(this); updateLabels() }
+        }
     }
 
     private fun showHelp() {
@@ -370,9 +420,12 @@ class MainActivity : AppCompatActivity() {
                 "• Long-press a camera to edit it, rename it, switch its alarm on or off, or change its video settings.\n" +
                 "• Full screen: tap the picture to show or hide the buttons. 📼 recordings, 🔇/🔊 sound, HD/SD quality.\n" +
                 "• Arrows move the camera (hold to keep moving). Hold 1, 2 or 3 to save a position, tap to go back to it.\n" +
+                "• Zoom: pinch with two fingers, double-tap, or − / +. Drag with one finger to look around.\n" +
                 "• Hold 🎤 to talk through the camera.\n" +
-                "• 🔔 at the top switches the alarm on or off (master switch).\n" +
-                "• Next to a camera's name: 🔔 = this camera will set off the alarm, 🔕 = its alarm is off. " +
+                "• 🔔 at the top switches the alarm on or off. Switching it on asks which cameras should watch.\n" +
+                "• Next to a camera's name: 🔔 = this camera will set off the alarm now, 🔕 = it won't " +
+                "(its alarm is off, or the main alarm at the top is off). Switching a camera on also " +
+                "switches the main alarm on; switching the last camera off switches it off. " +
                 "Change it with a long-press on the camera, or ⚙️ › Cameras with alarm.\n\n" +
                 "LocalCam only uses your own Wi-Fi. It keeps working when the internet is down, as long as the router has power."
             )
@@ -387,7 +440,8 @@ class MainActivity : AppCompatActivity() {
             .setMessage(
                 "LocalCam $version\n\n" +
                 "Watch iCSee / XMeye cameras on your own network, without the cloud.\n\n" +
-                "Made by Coisvs.\n" +
+                "Designed and tested by Coisvs.\n" +
+                "Code written with help from Claude, an AI assistant by Anthropic.\n\n" +
                 "Free and open source under the GNU GPL v3 licence.\n\n" +
                 "LocalCam is not made by or connected with the makers of iCSee or XMeye."
             )
@@ -482,13 +536,15 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * Main alarm switch. Switching ON always asks which cameras should watch, so the main switch
+     * and the cameras stay in step: the alarm is on only while at least one camera is ticked.
+     */
     private fun toggleAlarm() {
-        if (AlarmService.isArmed(this)) {
-            AlarmService.setArmed(this, false)
-            Toast.makeText(this, "Alarm switched off", Toast.LENGTH_SHORT).show()
-            updateLabels()
-            return
-        }
+        if (AlarmService.isArmed(this)) disarm() else chooseAlarmCameras(arming = true)
+    }
+
+    private fun arm() {
         // Android 13+: ask permission to show notifications
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -496,13 +552,19 @@ class MainActivity : AppCompatActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFICATIONS)
         }
         AlarmService.setArmed(this, true)
-        Toast.makeText(this, "Alarm armed", Toast.LENGTH_SHORT).show()
+        val names = CameraStore.load(this).filter { it.alarm }.joinToString { it.name }
+        Toast.makeText(this, "Alarm ON for: $names", Toast.LENGTH_SHORT).show()
+        invalidateOptionsMenu()
         updateLabels()
-        // no camera has its alarm on: ask which ones should set off the alarm
-        val cams = CameraStore.load(this)
-        if (cams.isNotEmpty() && cams.none { it.alarm }) chooseAlarmCameras()
         // Ask to be left running in the background (otherwise the phone may stop the alarm)
         askBatteryExemption(always = false)
+    }
+
+    private fun disarm() {
+        AlarmService.setArmed(this, false)
+        Toast.makeText(this, "Alarm switched off", Toast.LENGTH_SHORT).show()
+        invalidateOptionsMenu()
+        updateLabels()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -579,7 +641,10 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun showCameraOptions(camera: Camera) {
+    private fun showCameraOptions(tapped: Camera) {
+        // The tile remembers the camera as it was when the grid was built; read the current
+        // settings instead, otherwise the menu shows (and toggles) an out-of-date alarm state.
+        val camera = CameraStore.find(this, tapped.id) ?: tapped
         AlertDialog.Builder(this)
             .setTitle(camera.name)
             .setItems(
@@ -607,13 +672,12 @@ class MainActivity : AppCompatActivity() {
                     1 -> {
                         val updated = camera.copy(alarm = !camera.alarm)
                         CameraStore.upsert(this, updated)
-                        AlarmService.reloadIfArmed(this)
-                        Toast.makeText(
-                            this,
-                            "Alarm ${if (updated.alarm) "ON" else "OFF"} for ${camera.name}",
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                        updateLabels()
+                        // switching a camera ON also switches the main alarm on;
+                        // switching the last camera OFF switches the main alarm off
+                        syncMainSwitch(armIfAny = updated.alarm)
+                        if (AlarmService.isArmed(this)) {
+                            Toast.makeText(this, "Alarm ${if (updated.alarm) "ON" else "OFF"} for ${camera.name}", Toast.LENGTH_SHORT).show()
+                        }
                     }
                     2 -> AlertDialog.Builder(this)
                         .setMessage("Delete ${camera.name}?")

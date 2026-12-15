@@ -46,11 +46,20 @@ class FullscreenActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.name).text = camera.name
         val overlay = findViewById<LinearLayout>(R.id.overlay)
         val ptzPanel = findViewById<View>(R.id.ptz)
-        findViewById<View>(R.id.root).setOnClickListener {
+        // tap = show/hide buttons; pinch, drag, double-tap and − / + = digital zoom
+        val zoom = ZoomHelper(
+            context = this,
+            touchArea = findViewById(R.id.root),
+            targets = listOf(findViewById(R.id.native_frame), findViewById(R.id.video)),
+            levelButton = findViewById(R.id.zoom_level),
+        ) {
             val show = overlay.visibility != View.VISIBLE
             overlay.visibility = if (show) View.VISIBLE else View.GONE
             ptzPanel.visibility = if (show) View.VISIBLE else View.GONE
         }
+        zoom.attach()
+        findViewById<View>(R.id.zoom_in).setOnClickListener { zoom.zoomIn() }
+        findViewById<View>(R.id.zoom_out).setOnClickListener { zoom.zoomOut() }
         setupPtz()
         setupTalk()
 
@@ -174,14 +183,14 @@ class FullscreenActivity : AppCompatActivity() {
                         return@setOnTouchListener true
                     }
                     v.isPressed = true
-                    button.text = "🎤 Talking…"
+                    button.text = "🎤 …"
                     // mute the camera's sound while talking, to avoid echo
                     native.soundOn = false
                     talk = TalkSession(camera).also { it.start() }
                 }
                 android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
                     v.isPressed = false
-                    button.text = "🎤 Hold to talk"
+                    button.text = "🎤 Talk"
                     talk?.stop()
                     talk = null
                     native.soundOn = getSharedPreferences("settings", MODE_PRIVATE).getBoolean("sound", false)

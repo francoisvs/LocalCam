@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -13,13 +14,35 @@ android {
         applicationId = "za.home.localcam"
         minSdk = 24
         targetSdk = 34
-        versionCode = 10
-        versionName = "1.0"
+        versionCode = 12
+        versionName = "1.1"
     }
+
+    // Optional: sign with your own release key, also when pressing Run in Android Studio,
+    // so Run can update an app that was installed from the published APK.
+    // The key details are kept OUTSIDE the project, in ~/keys/keystore.properties:
+    //   storeFile=/home/you/keys/localcam-release.jks
+    //   storePassword=...
+    //   keyAlias=localcam
+    //   keyPassword=...
+    val keyProps = File(System.getProperty("user.home"), "keys/keystore.properties")
+    val ownKey = if (keyProps.exists()) {
+        val p = Properties().apply { keyProps.inputStream().use { load(it) } }
+        signingConfigs.create("own") {
+            storeFile = file(p.getProperty("storeFile"))
+            storePassword = p.getProperty("storePassword")
+            keyAlias = p.getProperty("keyAlias")
+            keyPassword = p.getProperty("keyPassword")
+        }
+    } else null
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (ownKey != null) signingConfig = ownKey
+        }
+        debug {
+            if (ownKey != null) signingConfig = ownKey
         }
     }
 
