@@ -10,6 +10,22 @@ network, so it keeps working whenever your router has power.
 
 <!-- Add screenshots here, e.g. ![Camera grid](screenshots/grid.png) -->
 
+## Screenshots
+
+<p>
+  <img src="screenshots/grid.jpg" width="250" alt="Camera grid">
+  <img src="screenshots/fullscreen.jpg" width="250" alt="Full screen with pan/tilt, zoom and talk">
+  <img src="screenshots/camera-menu.jpg" width="250" alt="Camera options">
+</p>
+<p>
+  <img src="screenshots/settings.jpg" width="250" alt="Settings: alarm">
+  <img src="screenshots/settings2.jpg" width="250" alt="Settings: cameras, phone, help">
+  <img src="screenshots/grid2.jpg" width="250" alt="Camera grid">
+</p>
+<p>
+  <img src="screenshots/landscape.jpg" width="760" alt="Full screen, landscape">
+</p>
+
 ## Features
 
 - **Live view of all cameras** in a grid, with an instant last-picture preview
@@ -20,7 +36,7 @@ network, so it keeps working whenever your router has power.
 - **Person detection alarm**: uses the cameras' own human detection and sounds a loud alarm
   on the phone, even with the screen locked
   - alarm on/off per camera
-  - **alarm hours** (for example only at night)
+  - **alarm hours** (for example only at night): switch the alarm on once and leave it on; it only sounds during those hours
   - **alarm history**
 - **SD-card playback**: browse recordings by day and play them, with pause and sound
 - **Camera search** on your Wi-Fi, and automatic following if a camera's address changes

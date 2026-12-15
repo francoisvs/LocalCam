@@ -311,7 +311,18 @@ class MainActivity : AppCompatActivity() {
         }
 
         section("Alarm")
-        row("🔔", "Alarm: ${if (armed) "ON" else "OFF"}", "Tap to switch ${if (armed) "off" else "on"}") {
+        val sched = AlarmService.scheduleEnabled(this)
+        val alarmTitle = when {
+            armed && sched -> "Alarm: ON – sounds only $hours"
+            armed -> "Alarm: ON – sounds all day"
+            else -> "Alarm: OFF"
+        }
+        val alarmHint = when {
+            armed -> "Tap to switch off"
+            sched -> "Tap to switch on. Leave it on: it will sound only $hours"
+            else -> "Tap to switch on"
+        }
+        row("🔔", alarmTitle, alarmHint) {
             toggleAlarm(); invalidateOptionsMenu()
         }
         row("📷", "Cameras with alarm", "Choose which cameras may set off the alarm") { chooseAlarmCameras() }
