@@ -37,7 +37,7 @@ network, so it keeps working whenever your router has power.
   on the phone, even with the screen locked
   - alarm on/off per camera
   - **alarm hours** (for example only at night): switch the alarm on once and leave it on; it only sounds during those hours
-  - **alarm history**
+  - **alarm history**, plus an **alarm log** in Alarm status (when the alarm started or stopped, and when camera links dropped)
 - **SD-card playback**: browse recordings by day and play them, with pause and sound
 - **Camera search** on your Wi-Fi, and automatic following if a camera's address changes
 - **Video settings** (key-frame interval) per camera
@@ -58,6 +58,30 @@ LocalCam can do the rest.
 1. Download the latest `LocalCam-x.y.apk` from the [Releases](../../releases) page.
 2. Open the file on your phone. If asked, allow installing apps from this source.
 3. Open LocalCam, tap **+** and choose **Search the network**.
+
+## Using the alarm
+
+The alarm has **two kinds of switch**:
+
+1. **The main switch**: 🔔 at the top of the screen (or ⚙️ › Alarm). It switches the whole alarm on or off.
+2. **A switch per camera**: chooses *which* cameras may set off the alarm (long-press a camera, or ⚙️ › Cameras with alarm).
+
+A camera only sets off the alarm when **both** its own switch and the main switch are on.
+
+**Example.** You have three cameras: *Front gate*, *Street* and *Back gate*. At night you only want the two gates to set off the alarm.
+
+- Tap 🔔 at the top, tick *Front gate* and *Back gate*, and confirm.
+- The names now show: Front gate 🔔, Street 🔕, Back gate 🔔.
+- Leave it like that. With **alarm hours** set (for example 18:00 – 05:00), it stays quiet during the day, so there is no need to switch it off every morning.
+- Going out for the evening and want *Street* watched too? Long-press *Street* › Switch alarm ON.
+- Want no alarm at all? Tap 🔔 at the top. Every camera shows 🔕, and your choice of cameras is kept for next time.
+
+Good to know:
+
+- 🔔 next to a name means this camera will set off the alarm right now; 🔕 means it won't.
+- Switching on one camera while the alarm is off also switches the main alarm on.
+- Switching off the last camera also switches the main alarm off.
+- ⚙️ › Alarm status shows whether each camera is really being watched, with a log of when connections dropped.
 
 ### Keeping the alarm working with the screen off
 

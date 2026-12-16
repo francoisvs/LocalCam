@@ -58,6 +58,12 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         current = java.lang.ref.WeakReference(this)
+        // Safety net: the alarm is set to ON but its service is not running
+        // (for example after an update, or the phone stopped it) -> start it again
+        if (AlarmService.isArmed(this) && !AlarmService.running) {
+            AlarmService.log(this, "Alarm was ON but not running, restarting it")
+            AlarmService.reloadIfArmed(this)
+        }
         val back = fullscreenCamera
         if (back != null && tiles.isNotEmpty()) {
             // Back from full screen: only the camera that was open needs to reconnect
@@ -433,11 +439,24 @@ class MainActivity : AppCompatActivity() {
                 "• Arrows move the camera (hold to keep moving). Hold 1, 2 or 3 to save a position, tap to go back to it.\n" +
                 "• Zoom: pinch with two fingers, double-tap, or − / +. Drag with one finger to look around.\n" +
                 "• Hold 🎤 to talk through the camera.\n" +
-                "• 🔔 at the top switches the alarm on or off. Switching it on asks which cameras should watch.\n" +
-                "• Next to a camera's name: 🔔 = this camera will set off the alarm now, 🔕 = it won't " +
-                "(its alarm is off, or the main alarm at the top is off). Switching a camera on also " +
-                "switches the main alarm on; switching the last camera off switches it off. " +
-                "Change it with a long-press on the camera, or ⚙️ › Cameras with alarm.\n\n" +
+                "\nTHE ALARM – two kinds of switch\n" +
+                "1. The main switch: 🔔 at the top (or ⚙️ › Alarm). It is the on/off switch for the whole alarm.\n" +
+                "2. A switch per camera: chooses WHICH cameras may set off the alarm " +
+                "(long-press a camera, or ⚙️ › Cameras with alarm).\n" +
+                "A camera only sets off the alarm when BOTH its own switch and the main switch are on.\n\n" +
+                "Example: you have Front gate, Street and Back gate. At night you want only the two gates.\n" +
+                "• Tap 🔔 at the top, tick Front gate and Back gate, and confirm.\n" +
+                "• The names now show: Front gate 🔔, Street 🔕, Back gate 🔔.\n" +
+                "• Leave it like that. With alarm hours set (e.g. 18:00 – 05:00) it stays quiet during the day, " +
+                "so you do not need to switch it off every morning.\n" +
+                "• Going away for the evening and want Street too? Long-press Street › Switch alarm ON.\n" +
+                "• Want no alarm at all? Tap 🔔 at the top: every camera shows 🔕. Your choice of cameras is kept " +
+                "for the next time you switch it on.\n\n" +
+                "Good to know:\n" +
+                "• 🔔 next to a name = this camera will set off the alarm right now; 🔕 = it won't.\n" +
+                "• Switching on one camera while the alarm is off also switches the main alarm on.\n" +
+                "• Switching off the last camera also switches the main alarm off.\n" +
+                "• ⚙️ › Alarm status shows whether each camera is really being watched.\n\n" +
                 "LocalCam only uses your own Wi-Fi. It keeps working when the internet is down, as long as the router has power."
             )
             .setPositiveButton("OK", null)
@@ -534,6 +553,9 @@ class MainActivity : AppCompatActivity() {
         sb.append("\nLast events from cameras:\n")
         val ev = synchronized(AlarmService.events) { AlarmService.events.toList() }
         if (ev.isEmpty()) sb.append("(none yet)") else ev.take(10).forEach { sb.append(it).append("\n") }
+        sb.append("\nAlarm log (newest first):\n")
+        val log = AlarmService.logLines(this)
+        if (log.isEmpty()) sb.append("(empty)") else log.take(60).forEach { sb.append(it).append("\n") }
         AlertDialog.Builder(this)
             .setTitle("Alarm status")
             .setMessage(sb.toString())

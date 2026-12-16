@@ -59,6 +59,8 @@ class AlarmService : Service() {
         wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "LocalCam:alarm").apply {
             setReferenceCounted(false); acquire()
         }
+        running = true
+        log(this, "Alarm started")
         startWatchers()
     }
 
@@ -72,6 +74,8 @@ class AlarmService : Service() {
     }
 
     override fun onDestroy() {
+        running = false
+        log(this, if (isArmed(this)) "Alarm stopped by the phone" else "Alarm switched off")
         stopWatchers()
         stopSound()
         handler.removeCallbacksAndMessages(null)
@@ -91,7 +95,10 @@ class AlarmService : Service() {
             val watcher = CameraWatcher(
                 camera,
                 onEvent = { cam, event, status -> handler.post { onCameraEvent(cam, event, status) } },
-                onState = { cam, state -> handler.post { states[cam.id] = state; statusText[cam.name] = state; updateOngoing() } },
+                onState = { cam, state -> handler.post {
+                    if (states[cam.id] != state) log(this, "${cam.name}: $state")
+                    states[cam.id] = state; statusText[cam.name] = state; updateOngoing()
+                } },
             )
             watchers.add(watcher)
             watcher.start()
@@ -111,6 +118,7 @@ class AlarmService : Service() {
     private fun onCameraEvent(camera: Camera, event: String, status: String) {
         val t = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
         events.add(0, "$t ${camera.name}: $event ${status}".trim())
+        log(this, "${camera.name}: camera reported $event $status".trim())
         while (events.size > 20) events.removeAt(events.size - 1)
         val e = event.lowercase()
         val isPerson = e.contains("human") || e.contains("person") || e.contains("pedestrian") ||
@@ -280,6 +288,20 @@ class AlarmService : Service() {
             val from = scheduleFrom(c); val to = scheduleTo(c)
             return if (from <= to) now in from until to else now >= from || now < to
         }
+
+        /** True while the alarm service is really running (the "armed" setting alone does not prove it). */
+        @Volatile var running = false
+
+        // ---- alarm log: when the alarm started/stopped and when camera links dropped or came back
+        fun log(c: Context, text: String) {
+            val stamp = java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
+            val p = prefs(c)
+            val old = p.getString("log", "")!!.split("\n").filter { it.isNotBlank() }
+            p.edit().putString("log", (listOf("$stamp  $text") + old).take(300).joinToString("\n")).apply()
+        }
+
+        fun logLines(c: Context): List<String> =
+            prefs(c).getString("log", "")!!.split("\n").filter { it.isNotBlank() }
 
         // ---- alarm history (kept on the phone, newest first, last 200)
         fun history(c: Context): List<String> =

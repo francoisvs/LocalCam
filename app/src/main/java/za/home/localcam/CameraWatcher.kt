@@ -53,9 +53,9 @@ class CameraWatcher(
             try {
                 connectAndListen()
             } catch (e: Exception) {
-                if (running) {
+                if (running && !refreshing) {
                     Log.w(TAG, "${camera.name}: connection lost (${e.message})")
-                    onState(camera, "not connected")
+                    onState(camera, "not connected (${e.message})")
                 }
             } finally {
                 try { socket?.close() } catch (e: Exception) { }
