@@ -34,6 +34,8 @@ class FullscreenActivity : AppCompatActivity() {
             return
         }
         camera = found
+        // HD or SD: each camera remembers the last choice
+        hd = getSharedPreferences("settings", MODE_PRIVATE).getBoolean("hd_${camera.id}", true)
         // Opened from an alarm notification: silence the alarm
         if (intent.getBooleanExtra(EXTRA_FROM_ALARM, false) && AlarmService.isArmed(this)) {
             AlarmService.send(this, AlarmService.ACTION_STOP_SOUND)
@@ -80,6 +82,7 @@ class FullscreenActivity : AppCompatActivity() {
         quality = findViewById(R.id.quality)
         quality.setOnClickListener {
             hd = !hd
+            getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("hd_${camera.id}", hd).apply()
             play()
         }
 
@@ -107,7 +110,11 @@ class FullscreenActivity : AppCompatActivity() {
         }
         // quick preview from the lighter stream, shown until HD is ready
         preview = DvripPlayer(findViewById(R.id.video_native_sd), findViewById(R.id.status))
-        preview.onFirstFrame = { findViewById<View>(R.id.snapshot).visibility = View.GONE }
+        preview.onFirstFrame = {
+            findViewById<View>(R.id.snapshot).visibility = View.GONE
+            // watching in SD: get pan/tilt ready now (in HD this happens when HD appears)
+            if (!hd) controller().warmUp()
+        }
     }
 
     override fun onStart() {
@@ -145,13 +152,14 @@ class FullscreenActivity : AppCompatActivity() {
         hold(R.id.ptz_left, left)
         hold(R.id.ptz_right, right)
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
-        PtzController.method = prefs.getInt("ptz_method", 2)
+        // each camera remembers its own method (older versions kept one for all cameras)
+        PtzController.method = prefs.getInt("ptz_method_${camera.id}", prefs.getInt("ptz_method", 2))
         findViewById<View>(R.id.ptz_stop).setOnClickListener { controller().stopAll() }
         // hold ■ to try the next start/stop method (cameras differ)
         findViewById<View>(R.id.ptz_stop).setOnLongClickListener {
             controller().stopAll()
             PtzController.method = PtzController.method % PtzController.METHODS + 1
-            prefs.edit().putInt("ptz_method", PtzController.method).apply()
+            prefs.edit().putInt("ptz_method_${camera.id}", PtzController.method).apply()
             android.widget.Toast.makeText(this, "Pan/tilt method ${PtzController.method} of ${PtzController.METHODS}", android.widget.Toast.LENGTH_SHORT).show()
             true
         }

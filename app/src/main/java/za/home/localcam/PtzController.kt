@@ -11,7 +11,7 @@ import java.util.concurrent.Executors
  */
 class PtzController(private val camera: Camera) {
     companion object {
-        /** Start/stop method 1..4, shared by all cameras (same firmware). */
+        /** Start/stop method 1..4 of the camera open now (each camera remembers its own). */
         var method = 1
         const val METHODS = 4
     }
