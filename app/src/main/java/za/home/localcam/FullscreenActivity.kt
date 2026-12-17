@@ -65,11 +65,11 @@ class FullscreenActivity : AppCompatActivity() {
 
         val sound = findViewById<MaterialButton>(R.id.sound)
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
-        fun showSound() { sound.text = if (prefs.getBoolean("sound", false)) "🔊" else "🔇" }
+        fun showSound() { sound.text = if (prefs.getBoolean("sound_${camera.id}", false)) "🔊" else "🔇" }
         showSound()
         sound.setOnClickListener {
-            val on = !prefs.getBoolean("sound", false)
-            prefs.edit().putBoolean("sound", on).apply()
+            val on = !prefs.getBoolean("sound_${camera.id}", false)
+            prefs.edit().putBoolean("sound_${camera.id}", on).apply()
             native.soundOn = on
             showSound()
         }
@@ -86,7 +86,7 @@ class FullscreenActivity : AppCompatActivity() {
         player = TilePlayer(this, findViewById(R.id.video), findViewById(R.id.status))
         // HD player (shows no status text: the preview covers the wait)
         native = DvripPlayer(findViewById(R.id.video_native), null)
-        native.soundOn = getSharedPreferences("settings", MODE_PRIVATE).getBoolean("sound", false)
+        native.soundOn = getSharedPreferences("settings", MODE_PRIVATE).getBoolean("sound_${camera.id}", false)
         native.onGiveUp = {
             useRtsp = true
             play()
@@ -193,7 +193,7 @@ class FullscreenActivity : AppCompatActivity() {
                     button.text = "🎤 Talk"
                     talk?.stop()
                     talk = null
-                    native.soundOn = getSharedPreferences("settings", MODE_PRIVATE).getBoolean("sound", false)
+                    native.soundOn = getSharedPreferences("settings", MODE_PRIVATE).getBoolean("sound_${camera.id}", false)
                 }
             }
             true

@@ -41,21 +41,21 @@ class PlaybackActivity : AppCompatActivity() {
         }
         val pause = android.widget.Button(this).apply { text = "⏸ Pause" }
         val sound = android.widget.Button(this)
-        fun showSound() { sound.text = if (prefs.getBoolean("sound", false)) "🔊 Sound on" else "🔇 Sound off" }
+        fun showSound() { sound.text = if (prefs.getBoolean("sound_${camera.id}", false)) "🔊 Sound on" else "🔇 Sound off" }
         showSound()
         controls.addView(pause); controls.addView(sound)
         root.addView(controls, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         setContentView(root)
 
         player = DvripPlayer(video, status)
-        player.soundOn = prefs.getBoolean("sound", false)
+        player.soundOn = prefs.getBoolean("sound_${camera.id}", false)
         pause.setOnClickListener {
             player.paused = !player.paused
             pause.text = if (player.paused) "▶ Play" else "⏸ Pause"
         }
         sound.setOnClickListener {
-            val on = !prefs.getBoolean("sound", false)
-            prefs.edit().putBoolean("sound", on).apply()
+            val on = !prefs.getBoolean("sound_${camera.id}", false)
+            prefs.edit().putBoolean("sound_${camera.id}", on).apply()
             player.soundOn = on
             showSound()
         }

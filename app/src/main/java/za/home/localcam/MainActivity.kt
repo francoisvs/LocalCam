@@ -435,7 +435,7 @@ class MainActivity : AppCompatActivity() {
             .setMessage(
                 "• Tap a camera to watch it full screen.\n" +
                 "• Long-press a camera to edit it, rename it, switch its alarm on or off, change its video settings, or switch its motion alarm and human detection on or off.\n" +
-                "• Full screen: tap the picture to show or hide the buttons. 📼 recordings, 🔇/🔊 sound, HD/SD quality.\n" +
+                "• Full screen: tap the picture to show or hide the buttons. 📼 recordings, 🔇/🔊 sound (remembered per camera), HD/SD quality.\n" +
                 "• Arrows move the camera (hold to keep moving). Hold 1, 2 or 3 to save a position, tap to go back to it.\n" +
                 "• Zoom: pinch with two fingers, double-tap, or − / +. Drag with one finger to look around.\n" +
                 "• Hold 🎤 to talk through the camera.\n" +
