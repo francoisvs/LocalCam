@@ -38,6 +38,7 @@ class DvripPlayer(
 
     class TooLargeException(msg: String) : Exception(msg)
 
+
     /** A recording on the camera's SD card (from OPFileQuery). */
     data class Recording(val fileName: String, val begin: String, val end: String)
 
@@ -159,7 +160,9 @@ class DvripPlayer(
                     onFailed?.invoke()
                 }
             }
-            if (!everWorked && failures >= 3) {
+            // Give up on the camera's own protocol only if it has NEVER worked for this camera
+            // (a slow or busy camera must keep retrying, not drop to the much slower RTSP)
+            if (!everWorked && failures >= 3 && !works(textureView.context, cam.id)) {
                 Log.w(TAG, "${cam.name}: own protocol does not work, switching to RTSP")
                 running = false
                 main.post { onGiveUp?.invoke() }
@@ -354,6 +357,7 @@ class DvripPlayer(
                             if (!lastShown) {
                                 step("first picture shown")
                                 lastShown = true
+                                markWorks(textureView.context, cam.id)
                                 main.post { if (running) { showStatus(null); onFirstFrame?.invoke() } }
                             }
                         } else if (out == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED || out == MediaCodec.INFO_OUTPUT_BUFFERS_CHANGED) {
@@ -714,6 +718,14 @@ class DvripPlayer(
         private val START = byteArrayOf(0, 0, 0, 1)
         /** About 1-2 seconds of HD video. */
         private const val BEHIND_BYTES = 300_000
+
+        /** Remembers per camera that its own protocol has shown a picture at least once. */
+        fun markWorks(c: android.content.Context, id: String) {
+            val p = c.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+            if (!p.getBoolean("native_ok_$id", false)) p.edit().putBoolean("native_ok_$id", true).apply()
+        }
+        fun works(c: android.content.Context, id: String) =
+            c.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).getBoolean("native_ok_$id", false)
 
         fun le32(b: ByteArray, o: Int): Int =
             (b[o].toInt() and 0xFF) or ((b[o + 1].toInt() and 0xFF) shl 8) or

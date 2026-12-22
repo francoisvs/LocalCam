@@ -59,6 +59,8 @@ class CameraTile(private val context: Context, root: View) {
             snapshot.setImageBitmap(last)
             snapshot.visibility = View.VISIBLE
         }
+        // the camera's own protocol has worked before (e.g. in full screen): use it again
+        if (useRtsp && DvripPlayer.works(context, camera.id)) useRtsp = false
         if (useRtsp) {
             startRtsp(camera)
         } else {
