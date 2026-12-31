@@ -335,6 +335,13 @@ class MainActivity : AppCompatActivity() {
         row("🕘", "Alarm hours: $hours", "When the alarm may sound") { showAlarmHours() }
         row("📜", "Alarm history", "Every person detected") { showAlarmHistory() }
         row("✅", "Alarm status", "Is each camera being watched?") { showAlarmStatus() }
+        val ignore = AlarmService.ignoreShort(this)
+        row("🦋", "Ignore very short detections: ${if (ignore) "ON" else "OFF"}",
+            "Skips blips of under 1½ s (insects, bats) unless they come back within 30 s") {
+            AlarmService.setIgnoreShort(this, !ignore)
+            Toast.makeText(this, "Ignore very short detections: ${if (!ignore) "ON" else "OFF"}", Toast.LENGTH_SHORT).show()
+            showSettings()
+        }
         row("🎵", "Alarm sound: ${AlarmService.alarmSoundName(this)}", "Choose the sound LocalCam plays") { chooseAlarmSound() }
         row("📢", "Test alarm", "Hear what an alarm sounds like") {
             if (AlarmService.isArmed(this)) AlarmService.send(this, AlarmService.ACTION_TEST)
@@ -456,7 +463,10 @@ class MainActivity : AppCompatActivity() {
                 "• 🔔 next to a name = this camera will set off the alarm right now; 🔕 = it won't.\n" +
                 "• Switching on one camera while the alarm is off also switches the main alarm on.\n" +
                 "• Switching off the last camera also switches the main alarm off.\n" +
-                "• ⚙️ › Alarm status shows whether each camera is really being watched.\n\n" +
+                "• ⚙️ › Alarm status shows whether each camera is really being watched.\n" +
+                "• Ignore very short detections (on by default): a moth or bat near the camera's night " +
+                "lights can look like a person for a split second. Such blips are listed in Alarm history " +
+                "as \"very short, ignored\". A detection that lasts, or comes back within 30 s, still sounds.\n\n" +
                 "LocalCam only uses your own Wi-Fi. It keeps working when the internet is down, as long as the router has power."
             )
             .setPositiveButton("OK", null)

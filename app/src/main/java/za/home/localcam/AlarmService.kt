@@ -32,6 +32,10 @@ class AlarmService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private val watchers = mutableListOf<CameraWatcher>()
     private val lastAlarm = HashMap<String, Long>()
+    /** For the "ignore very short detections" filter, per camera id. */
+    private val activeSince = HashMap<String, Long>()
+    private val lastBlip = HashMap<String, Long>()
+    private val pendingConfirm = HashMap<String, Runnable>()
     private val states = LinkedHashMap<String, String>()
 
     private var player: MediaPlayer? = null
@@ -124,7 +128,48 @@ class AlarmService : Service() {
         val isPerson = e.contains("human") || e.contains("person") || e.contains("pedestrian") ||
             e.contains("motion")
         val isStart = status.isEmpty() || status.equals("Start", ignoreCase = true)
-        if (!isPerson || !isStart) return
+        val isStop = status.equals("Stop", ignoreCase = true)
+        if (!isPerson) return
+        if (ignoreShort(this) && status.isNotEmpty()) {
+            // Filter: a detection that starts and stops within a second is usually an insect
+            // or bat close to the infrared lights. Sound only if it lasts, or comes back soon.
+            val id = camera.id
+            if (isStart) {
+                val now = System.currentTimeMillis()
+                val previousBlip = lastBlip[id] ?: 0L
+                activeSince[id] = now
+                pendingConfirm.remove(id)?.let { handler.removeCallbacks(it) }
+                if (now - previousBlip < REPEAT_MS) {
+                    log(this, "${camera.name}: second detection within ${REPEAT_MS / 1000} s, alarm")
+                    trigger(camera, event)
+                } else {
+                    val check = Runnable {
+                        pendingConfirm.remove(id)
+                        if (activeSince[id] != null) trigger(camera, event)
+                    }
+                    pendingConfirm[id] = check
+                    handler.postDelayed(check, CONFIRM_MS)
+                }
+            } else if (isStop) {
+                val since = activeSince.remove(id) ?: return
+                val pending = pendingConfirm.remove(id)
+                if (pending != null) {
+                    handler.removeCallbacks(pending)
+                    val now = System.currentTimeMillis()
+                    lastBlip[id] = now
+                    val stamp = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
+                    addHistory(this, "$stamp  ${camera.name}  (very short, ignored)")
+                    log(this, "${camera.name}: very short detection (${now - since} ms), ignored")
+                }
+            }
+            return
+        }
+        if (!isStart) return
+        trigger(camera, event)
+    }
+
+    /** Detection confirmed: sound the alarm (with cooldown and alarm hours). */
+    private fun trigger(camera: Camera, event: String) {
         val now = System.currentTimeMillis()
         val last = lastAlarm[camera.id] ?: 0L
         if (now - last < COOLDOWN_MS) return
@@ -265,6 +310,12 @@ class AlarmService : Service() {
         private const val ONGOING_ID = 1
         private const val ALARM_ID_BASE = 1000
         private const val COOLDOWN_MS = 60_000L
+        /** A detection must last this long (or come back within REPEAT_MS) to sound. */
+        private const val CONFIRM_MS = 1_500L
+        private const val REPEAT_MS = 30_000L
+
+        fun ignoreShort(c: Context) = prefs(c).getBoolean("ignore_short", true)
+        fun setIgnoreShort(c: Context, on: Boolean) = prefs(c).edit().putBoolean("ignore_short", on).apply()
         private const val SOUND_MS = 60_000L
 
         const val ACTION_STOP_SOUND = "za.home.localcam.STOP_SOUND"

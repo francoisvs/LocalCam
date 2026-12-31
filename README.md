@@ -82,6 +82,7 @@ Good to know:
 - Switching on one camera while the alarm is off also switches the main alarm on.
 - Switching off the last camera also switches the main alarm off.
 - ⚙️ › Alarm status shows whether each camera is really being watched, with a log of when connections dropped.
+- **Ignore very short detections** (on by default): at night, insects or bats near the camera's infrared lights can fool its person detection for a split second. LocalCam skips detections shorter than 1½ seconds, unless another one follows within 30 seconds. Skipped ones are listed in Alarm history as "very short, ignored".
 
 ### Keeping the alarm working with the screen off
 
